@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>360° 空拍全景導覽</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      font-family: -apple-system, 'Microsoft JhengHei', sans-serif;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 12px 20px;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 10;
+    }
+    header .icon { font-size: 20px; }
+    header h1 { font-size: 15px; font-weight: 500; letter-spacing: 0.5px; }
+    header .meta { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.4); }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(0,0,0,0.7);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      overflow-x: auto;
+      z-index: 10;
+    }
+    nav button {
+      flex: 0 0 auto;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    nav button:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    nav button.active {
+      background: #fff;
+      color: #111;
+      border-color: #fff;
+      font-weight: 600;
+    }
+    #panorama { flex: 1; width: 100%; }
+    .hint {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: rgba(255,255,255,0.7);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      pointer-events: none;
+      animation: fadeOut 3s ease 4s forwards;
+      z-index: 100;
+    }
+    @keyframes fadeOut { to { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="icon">🚁</span>
+    <h1>360° 空拍全景導覽</h1>
+    <span class="meta">2026 · DJI</span>
+  </header>
+  <nav id="nav"></nav>
+  <div id="panorama"></div>
+  <div class="hint">拖曳探索全景 · 滾輪縮放 · 上方按鈕切換場景</div>
+
+  <script>
+    const scenes = [
+      { id: 'p1', title: '園區場館',  img: 'pano1.jpg' },
+      { id: 'p2', title: '山谷草坪',  img: 'pano2.jpg' },
+      { id: 'p3', title: '圓形廣場',  img: 'pano3.jpg' },
+      { id: 'p4', title: '水池營區',  img: 'pano4.jpg' }
+    ];
+
+    const sceneConfig = {};
+    scenes.forEach(s => {
+      sceneConfig[s.id] = {
+        type: 'equirectangular',
+        panorama: s.img,
+        autoRotate: -1.5,
+        autoRotateInactivityDelay: 3000,
+        hfov: 100, pitch: -10, yaw: 0
+      };
+    });
+
+    const viewer = pannellum.viewer('panorama', {
+      default: {
+        firstScene: scenes[0].id,
+        autoLoad: true,
+        compass: false,
+        showFullscreenCtrl: true,
+        showZoomCtrl: true,
+        mouseZoom: true,
+        sceneFadeDuration: 800,
+        strings: {
+          loadingLabel: '載入中...',
+          bylineLabel: '',
+          noPanoramaError: '無法載入全景圖',
+          fileAccessError: '無法存取檔案',
+          malformedURLError: '網址格式錯誤',
+          iOS8WebGLError: '不支援此功能',
+          genericWebGLError: '不支援 WebGL',
+          textureSizeError: '圖片尺寸超過裝置限制',
+          unknownError: '未知錯誤'
+        }
+      },
+      scenes: sceneConfig
+    });
+
+    const nav = document.getElementById('nav');
+    scenes.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = (i + 1) + '. ' + s.title;
+      b.dataset.id = s.id;
+      if (i === 0) b.classList.add('active');
+      b.onclick = () => {
+        viewer.loadScene(s.id);
+        [...nav.children].forEach(c => c.classList.remove('active'));
+        b.classList.add('active');
+      };
+      nav.appendChild(b);
+    });
+  </script>
+</body>
+</html>
